@@ -3,7 +3,7 @@
  * Plugin Name: WordPress Web Stories
  * Plugin URI: https://example.com
  * Description: WordPress में Web Stories display करें - Mobile optimized
- * Version: 3.0
+ * Version: 3.1
  * Author: Your Name
  * License: GPL2
  * Text Domain: wordpress-webstories
@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin constants
-define('WSP_VERSION', '3.0');
+define('WSP_VERSION', '3.1');
 define('WSP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WSP_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -364,7 +364,6 @@ function wsp_add_story_page() {
         mediaUploader.open();
     }
     
-    // Add initial slides if editing
     window.addEventListener('load', function() {
         <?php if (!$edit_id && empty($slides_data)): ?>
             wsp_add_slide();
@@ -519,12 +518,15 @@ function wsp_display_frontend() {
     });
     
     let wsp_touch_start = 0;
-    document.getElementById('wsp-modal')?.addEventListener('touchstart', (e) => { wsp_touch_start = e.touches[0].clientX; });
-    document.getElementById('wsp-modal')?.addEventListener('touchend', (e) => {
-        const wsp_touch_end = e.changedTouches[0].clientX;
-        if (wsp_touch_start - wsp_touch_end > 50) wsp_next();
-        if (wsp_touch_end - wsp_touch_start > 50) wsp_prev();
-    });
+    const wsp_modal_el = document.getElementById('wsp-modal');
+    if (wsp_modal_el) {
+        wsp_modal_el.addEventListener('touchstart', (e) => { wsp_touch_start = e.touches[0].clientX; });
+        wsp_modal_el.addEventListener('touchend', (e) => {
+            const wsp_touch_end = e.changedTouches[0].clientX;
+            if (wsp_touch_start - wsp_touch_end > 50) wsp_next();
+            if (wsp_touch_end - wsp_touch_start > 50) wsp_prev();
+        });
+    }
     </script>
     <?php
 }
